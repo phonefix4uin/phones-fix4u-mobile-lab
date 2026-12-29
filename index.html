@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PHONES FIX4U MOBILE LAB</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:28px 12px;background:#151515;border-bottom:3px solid #ed1725}
+header h1{color:#ff2635;margin:0;font-size:27px}
+header p{color:#ccc}
+main{max-width:950px;margin:auto;padding:18px}
+.hero{text-align:center;padding:25px 10px}
+.hero h2{font-size:25px}
+.hero span{color:#ff2635}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.card{background:#191919;border:1px solid #333;border-radius:14px;padding:20px}
+.card h3{color:#ff3945}
+button{background:#ed1725;color:white;border:0;border-radius:8px;padding:12px 16px;cursor:pointer;font-weight:bold}
+button:hover{background:#b90010}
+input{width:100%;padding:12px;background:#080808;color:white;border:1px solid #555;border-radius:7px;margin:10px 0}
+.result{color:#71ed9a;overflow-wrap:anywhere;font-size:14px;line-height:1.7}
+#touchArea{height:180px;background:#252525;border:2px dashed #ff3945;border-radius:10px;display:grid;place-items:center;touch-action:pan-y}
+footer{text-align:center;padding:25px;color:#aaa;border-top:1px solid #333;margin-top:30px}
+a{color:#ff5360}
+</style>
+</head>
+<body>
+
+<header>
+<h1>PHONES FIX4U</h1>
+<p>MOBILE LAB | Smart Phone Diagnostics</p>
+</header>
+
+<main>
+<div class="hero">
+<h2>WELCOME TO <span>MOBILE LAB</span></h2>
+<p>Free Mobile Testing & Security Tools</p>
+</div>
+
+<div class="grid">
+
+<div class="card">
+<h3>🛡 Virus & Security Check</h3>
+<p>Check suspicious website links.</p>
+<input id="url" placeholder="Enter website URL">
+<button onclick="securityCheck()">Check Link</button>
+<div id="security" class="result"></div>
+</div>
+
+<div class="card">
+<h3>📱 Phone Information</h3>
+<button onclick="phoneInfo()">Get Phone Details</button>
+<div id="phone" class="result"></div>
+</div>
+
+<div class="card">
+<h3>⚙ Engineering Diagnostics</h3>
+<p>Basic browser and device diagnostics.</p>
+<button onclick="engineering()">Run Diagnostics</button>
+<div id="engineering" class="result"></div>
+</div>
+
+<div class="card">
+<h3>👆 Display & Touch Test</h3>
+<p>Touch or click inside the test area.</p>
+<div id="touchArea">Touch Here</div>
+<div id="touch" class="result">Waiting for touch...</div>
+</div>
+
+<div class="card">
+<h3>🔊 Speaker & Microphone Test</h3>
+<button onclick="speakerTest()">Speaker Test</button>
+<button onclick="micTest()">Microphone Test</button>
+<div id="audio" class="result"></div>
+</div>
+
+<div class="card">
+<h3>🔋 Battery & Network Check</h3>
+<button onclick="batteryTest()">Check Battery</button>
+<button onclick="networkTest()">Check Network</button>
+<div id="battery" class="result"></div>
+<div id="network" class="result"></div>
+</div>
+
+</div>
+
+<div class="card" style="margin-top:20px">
+<h3>📍 PHONES FIX4U – Our Shop</h3>
+<p>Mobile Repair & Accessories</p>
+<p>Professional Mobile Service & Diagnostics</p>
+<p>Shop Location: Hyderabad, Telangana</p>
+<p>Contact: Add your shop mobile number</p>
+<p>Google Maps: Add your shop location link</p>
+</div>
+</main>
+
+<footer>
+PHONES FIX4U © 2026 | MOBILE LAB
+<p>English | తెలుగు</p>
+</footer>
+
+<script>
+function securityCheck(){
+let v=document.getElementById('url').value.trim();
+let r=document.getElementById('security');
+try{
+let u=new URL(v.includes('://')?v:'https://'+v);
+if(u.protocol!=='https:'){
+r.innerText='Warning: This link does not use HTTPS. Avoid entering personal details.';
+}else if(!u.hostname.includes('.')){
+r.innerText='Invalid website address.';
+}else{
+r.innerText='Basic URL format looks valid. This is NOT a malware scan. Verify unknown links before opening.';
+}
+}catch(e){r.innerText='Please enter a valid website address.';}
+}
+
+function phoneInfo(){
+document.getElementById('phone').innerHTML=
+'Device: '+navigator.userAgent+
+'<br>Platform: '+navigator.platform+
+'<br>Screen: '+screen.width+' × '+screen.height+
+'<br>Language: '+navigator.language+
+'<br>Online: '+navigator.onLine;
+}
+
+function engineering(){
+document.getElementById('engineering').innerHTML=
+'Browser: '+navigator.userAgent+
+'<br>Screen pixels: '+screen.width+' × '+screen.height+
+'<br>Touch support: '+(('ontouchstart' in window)?'Available':'Not detected')+
+'<br>Cookies: '+(navigator.cookieEnabled?'Enabled':'Disabled')+
+'<br>JavaScript: Working';
+}
+
+let count=0;
+document.getElementById('touchArea').addEventListener('pointerdown',()=>{
+count++;
+document.getElementById('touch').innerText='Touch detected! Count: '+count;
+});
+
+function speakerTest(){
+try{
+let ctx=new (window.AudioContext||window.webkitAudioContext)();
+let osc=ctx.createOscillator();
+let gain=ctx.createGain();
+osc.connect(gain);
+gain.connect(ctx.destination);
+osc.frequency.value=440;
+gain.gain.value=0.15;
+osc.start();
+osc.stop(ctx.currentTime+0.5);
+document.getElementById('audio').innerText='Speaker test sound played. Listen carefully.';
+}catch(e){
+document.getElementById('audio').innerText='Audio test not supported.';
+}
+}
+
+async function micTest(){
+let r=document.getElementById('audio');
+try{
+let stream=await navigator.mediaDevices.getUserMedia({audio:true});
+r.innerText='Microphone permission granted. Speak to test your microphone.';
+stream.getTracks().forEach(t=>t.stop());
+}catch(e){r.innerText='Microphone permission denied or unavailable.';}
+}
+
+async function batteryTest(){
+let r=document.getElementById('battery');
+if(!navigator.getBattery){r.innerText='Battery API not supported by this browser.';return;}
+try{
+let b=await navigator.getBattery();
+r.innerText='Battery Level: '+Math.round(b.level*100)+'% | Charging: '+(b.charging?'Yes':'No');
+}catch(e){r.innerText='Battery information unavailable.';}
+}
+
+function networkTest(){
+let c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+document.getElementById('network').innerText=
+'Online: '+navigator.onLine+
+(c?'<br>Network Type: '+(c.effectiveType||c.type||'Unknown'):'<br>Detailed network information unavailable');
+}
+</script>
+</body>
+</html>
