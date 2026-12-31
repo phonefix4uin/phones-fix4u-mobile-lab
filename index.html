@@ -232,7 +232,9 @@ async function phoneInfo() {
       if (info.platformVersion) android = info.platformVersion;
     } catch (e) {}
   }
-
+if (model.startsWith("SM-")) {
+  brand = "Samsung";
+}
   r.innerHTML =
     "<b>Brand:</b> " + brand +
     "<br><b>Phone Model:</b> " + model +
