@@ -33,6 +33,23 @@ input{width:100%;padding:12px;background:#080808;color:white;border:1px solid #5
 display:grid;
 place-items:center;
 }
+  #touchArea {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.touch-point {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  background: #ff1744;
+  border: 2px solid white;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  box-shadow: 0 0 12px #ff1744;
+}
 footer{text-align:center;padding:25px;color:#aaa;border-top:1px solid #333;margin-top:30px}
 a{color:#ff5360}
 </style>
@@ -269,26 +286,51 @@ document.getElementById('engineering').innerHTML=
 '<br>JavaScript: Working';
 }
 
-let count=0;
-document.getElementById('touchArea').addEventListener('pointerdown',()=>{
-count++;
-document.getElementById('touch').innerText='Touch detected! Count: '+count;
-});
+let count = 0;
+let dragging = false;
+
 const touchBox = document.getElementById('touchArea');
+const touchResult = document.getElementById('touch');
 
-touchBox.addEventListener('click', async function(e) {
-    if(e.target.id === 'exitTouch') return;
+function showTouchPoint(e) {
+  const rect = touchBox.getBoundingClientRect();
 
-    if(!document.fullscreenElement) {
-        try {
-            await touchBox.requestFullscreen();
+  const dot = document.createElement('div');
+  dot.className = 'touch-point';
 
-            document.getElementById('exitTouch').style.display = 'block';
-        } catch(err) {
-            document.getElementById('touch').innerText =
-                'Full screen not supported by this browser.';
-        }
-    }
+  dot.style.left = (e.clientX - rect.left) + 'px';
+  dot.style.top = (e.clientY - rect.top) + 'px';
+
+  touchBox.appendChild(dot);
+
+  setTimeout(() => dot.remove(), 700);
+}
+
+touchBox.addEventListener('pointerdown', (e) => {
+  dragging = true;
+  count++;
+  touchBox.setPointerCapture(e.pointerId);
+  showTouchPoint(e);
+
+  touchResult.innerText =
+    'Touch detected! Count: ' + count;
+});
+
+touchBox.addEventListener('pointermove', (e) => {
+  if (!dragging) return;
+
+  showTouchPoint(e);
+
+  touchResult.innerText =
+    'Dragging detected! Count: ' + count;
+});
+
+touchBox.addEventListener('pointerup', () => {
+  dragging = false;
+});
+
+touchBox.addEventListener('pointercancel', () => {
+  dragging = false;
 });
 
 function exitTouchFullscreen() {
