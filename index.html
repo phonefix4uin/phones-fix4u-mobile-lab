@@ -22,6 +22,17 @@ button:hover{background:#b90010}
 input{width:100%;padding:12px;background:#080808;color:white;border:1px solid #555;border-radius:7px;margin:10px 0}
 .result{color:#71ed9a;overflow-wrap:anywhere;font-size:14px;line-height:1.7}
 #touchArea{height:65vh;min-height:400px;background:#252525;border:2px dashed #ff3945;border-radius:10px;display:grid;place-items:center;touch-action:pan-y}
+  #touchArea:fullscreen {
+  width:100vw;
+  height:100vh;
+  min-height:100vh;
+  border:0;
+  border-radius:0;
+  box-sizing:border-box;
+    background:#252525;
+display:grid;
+place-items:center;
+}
 footer{text-align:center;padding:25px;color:#aaa;border-top:1px solid #333;margin-top:30px}
 a{color:#ff5360}
 </style>
@@ -65,7 +76,12 @@ a{color:#ff5360}
 <div class="card">
 <h3>👆 Display & Touch Test</h3>
 <p>Touch or click inside the test area.</p>
-<div id="touchArea">Touch Here</div>
+<div id="touchArea">
+  <span>Touch Anywhere</span>
+  <button id="exitTouch" onclick="exitTouchFullscreen()" style="display:none;position:absolute;top:15px;right:15px;">
+    EXIT ✕
+  </button>
+</div>
 <div id="touch" class="result">Waiting for touch...</div>
 </div>
 
@@ -258,7 +274,33 @@ document.getElementById('touchArea').addEventListener('pointerdown',()=>{
 count++;
 document.getElementById('touch').innerText='Touch detected! Count: '+count;
 });
+const touchBox = document.getElementById('touchArea');
 
+touchBox.addEventListener('click', async function(e) {
+    if(e.target.id === 'exitTouch') return;
+
+    if(!document.fullscreenElement) {
+        try {
+            await touchBox.requestFullscreen();
+
+            document.getElementById('exitTouch').style.display = 'block';
+        } catch(err) {
+            document.getElementById('touch').innerText =
+                'Full screen not supported by this browser.';
+        }
+    }
+});
+
+function exitTouchFullscreen() {
+    if(document.fullscreenElement) {
+        document.exitFullscreen();
+    }
+}
+
+document.addEventListener('fullscreenchange', function() {
+    document.getElementById('exitTouch').style.display =
+        document.fullscreenElement ? 'block' : 'none';
+});
 function speakerTest(){
     try{
         let ctx = new (window.AudioContext || window.webkitAudioContext)();
