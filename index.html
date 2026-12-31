@@ -183,28 +183,54 @@ async function phoneInfo() {
   const r = document.getElementById('phone');
 
   const ua = navigator.userAgent;
-  let brand = "Not available";
-  let model = "Browser does not reveal model";
-  let android = "Not available";
+
+  let brand = "Not detected";
+  let model = "Not detected";
+  let android = "Not detected";
+
+  // Android device detection
+  if (/Android/i.test(ua)) {
+    android = (ua.match(/Android ([0-9.]+)/i) || [])[1] || "Android";
+
+    const samsung = ua.match(/SM-[A-Z0-9]+/i);
+    const pixel = ua.match(/Pixel [A-Za-z0-9 ]+/i);
+    const xiaomi = ua.match(/(Redmi|POCO|Mi) [A-Za-z0-9 ]+/i);
+    const oneplus = ua.match(/ONEPLUS [A-Z0-9]+/i);
+    const vivo = ua.match(/vivo [A-Za-z0-9]+/i);
+    const oppo = ua.match(/OPPO [A-Za-z0-9]+/i);
+
+    if (samsung) {
+      brand = "Samsung";
+      model = samsung[0];
+    } else if (pixel) {
+      brand = "Google";
+      model = pixel[0];
+    } else if (xiaomi) {
+      brand = "Xiaomi";
+      model = xiaomi[0];
+    } else if (oneplus) {
+      brand = "OnePlus";
+      model = oneplus[0];
+    } else if (vivo) {
+      brand = "Vivo";
+      model = vivo[0];
+    } else if (oppo) {
+      brand = "OPPO";
+      model = oppo[0];
+    }
+  } else if (/iPhone/i.test(ua)) {
+    brand = "Apple";
+    model = "iPhone";
+  }
 
   if (navigator.userAgentData) {
     try {
       const info = await navigator.userAgentData.getHighEntropyValues([
-        "model",
-        "platformVersion",
-        "fullVersionList"
+        "model", "platformVersion"
       ]);
-
-      model = info.model || model;
-      android = info.platformVersion || android;
-
-      const brands = info.fullVersionList || [];
-      if (brands.length) {
-        brand = brands.map(b => b.brand).join(", ");
-      }
-    } catch (e) {
-      console.log("Device details unavailable");
-    }
+      if (info.model) model = info.model;
+      if (info.platformVersion) android = info.platformVersion;
+    } catch (e) {}
   }
 
   r.innerHTML =
@@ -216,7 +242,6 @@ async function phoneInfo() {
     "<br><b>Language:</b> " + navigator.language +
     "<br><b>Online:</b> " + navigator.onLine;
 }
-
 function engineering(){
 document.getElementById('engineering').innerHTML=
 'Browser: '+navigator.userAgent+
