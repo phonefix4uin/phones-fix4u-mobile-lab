@@ -260,29 +260,101 @@ document.getElementById('touch').innerText='Touch detected! Count: '+count;
 });
 
 function speakerTest(){
-try{
-let ctx=new (window.AudioContext||window.webkitAudioContext)();
-let osc=ctx.createOscillator();
-let gain=ctx.createGain();
-osc.connect(gain);
-gain.connect(ctx.destination);
-osc.frequency.value=440;
-gain.gain.value=0.15;
-osc.start();
-osc.stop(ctx.currentTime+0.5);
-document.getElementById('audio').innerText='Speaker test sound played. Listen carefully.';
-}catch(e){
-document.getElementById('audio').innerText='Audio test not supported.';
-}
-}
+    try{
+        let ctx = new (window.AudioContext || window.webkitAudioContext)();
+        let osc = ctx.createOscillator();
+        let gain = ctx.createGain();
 
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.type = "sine";
+        osc.frequency.value = 440;
+
+        gain.gain.setValueAtTime(0.0001,ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.3,ctx.currentTime+0.05);
+        gain.gain.setValueAtTime(0.3,ctx.currentTime+0.65);
+        gain.gain.linearRampToValueAtTime(0.0001,ctx.currentTime+0.75);
+
+        osc.start();
+        osc.stop(ctx.currentTime+0.8);
+
+        document.getElementById('audio').innerText =
+        'Speaker test sound played. Listen carefully.';
+    }catch(e){
+        document.getElementById('audio').innerText =
+        'Audio test not supported.';
+    }
+}
 async function micTest(){
-let r=document.getElementById('audio');
-try{
-let stream=await navigator.mediaDevices.getUserMedia({audio:true});
-r.innerText='Microphone permission granted. Speak to test your microphone.';
-stream.getTracks().forEach(t=>t.stop());
-}catch(e){r.innerText='Microphone permission denied or unavailable.';}
+    let r = document.getElementById("audio");
+
+    try {
+        let stream = await navigator.mediaDevices.getUserMedia({
+            audio: true
+        });
+
+        let ctx = new AudioContext();
+        let analyser = ctx.createAnalyser();
+        let source = ctx.createMediaStreamSource(stream);
+
+        analyser.fftSize = 2048;
+        source.connect(analyser);
+
+        let data = new Uint8Array(analyser.fftSize);
+
+        r.innerHTML = `
+        <h3>🎤 LIVE MICROPHONE LEVEL</h3>
+        <div id="micMeter"
+        style="height:22px;background:#333;border-radius:12px;overflow:hidden;">
+        <div id="micBar"
+        style="height:100%;width:0%;background:#00dd55;"></div>
+        </div>
+        <h3 id="micStatus">Listening...</h3>
+        <p id="micPercent">0%</p>
+        `;
+
+        let start = Date.now();
+
+        function updateMeter(){
+
+            analyser.getByteTimeDomainData(data);
+
+            let sum = 0;
+
+            for(let i=0;i<data.length;i++){
+                let v = (data[i]-128)/128;
+                sum += v*v;
+            }
+
+            let rms = Math.sqrt(sum/data.length);
+            let level = Math.min(100,Math.round(rms*1000));
+
+            document.getElementById("micBar").style.width =
+                level + "%";
+
+            document.getElementById("micPercent").innerText =
+                level + "%";
+
+            document.getElementById("micStatus").innerText =
+                level >= 60 ? "HIGH 🔊" :
+                level >= 25 ? "MEDIUM 🔉" : "LOW";
+
+            if(Date.now()-start < 6000){
+                requestAnimationFrame(updateMeter);
+            }else{
+                stream.getTracks().forEach(t=>t.stop());
+                ctx.close();
+                document.getElementById("micStatus").innerText =
+                    "MIC TEST COMPLETED";
+            }
+        }
+
+        updateMeter();
+
+    } catch(e) {
+        r.innerText = "Microphone permission denied or unavailable.";
+    }
 }
 
 async function batteryTest(){
