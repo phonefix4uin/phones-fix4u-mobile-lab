@@ -179,13 +179,43 @@ r.innerText='Basic URL format looks valid. This is NOT a malware scan. Verify un
 }catch(e){r.innerText='Please enter a valid website address.';}
 }
 
-function phoneInfo(){
-document.getElementById('phone').innerHTML=
-'Device: '+navigator.userAgent+
-'<br>Platform: '+navigator.platform+
-'<br>Screen: '+screen.width+' × '+screen.height+
-'<br>Language: '+navigator.language+
-'<br>Online: '+navigator.onLine;
+async function phoneInfo() {
+  const r = document.getElementById('phone');
+
+  const ua = navigator.userAgent;
+  let brand = "Not available";
+  let model = "Browser does not reveal model";
+  let android = "Not available";
+
+  if (navigator.userAgentData) {
+    try {
+      const info = await navigator.userAgentData.getHighEntropyValues([
+        "model",
+        "platformVersion",
+        "fullVersionList"
+      ]);
+
+      model = info.model || model;
+      android = info.platformVersion || android;
+
+      const brands = info.fullVersionList || [];
+      if (brands.length) {
+        brand = brands.map(b => b.brand).join(", ");
+      }
+    } catch (e) {
+      console.log("Device details unavailable");
+    }
+  }
+
+  r.innerHTML =
+    "<b>Brand:</b> " + brand +
+    "<br><b>Phone Model:</b> " + model +
+    "<br><b>Android Version:</b> " + android +
+    "<br><b>Platform:</b> " + navigator.platform +
+    "<br><b>Screen:</b> " + screen.width + " × " + screen.height +
+    "<br><b>Language:</b> " + navigator.language +
+    "<br><b>Online:</b> " + navigator.onLine;
+}
 }
 
 function engineering(){
